@@ -148,3 +148,22 @@ Teardown (2026-11-15): Event Hubs namespace and 5 hubs destroyed (7 resources), 
 
 **Evidence**
 - `docs/evidence/day-16/` (reconciliation table and DRV-0001 history)
+
+## Day 17
+**Built**
+- dbt Gold on Databricks (`dbt/`): `dim_driver` (SCD2), `dim_rider`, `dim_zone`, `dim_time`, `fact_trips`, `fact_payments` and `mart_daily_revenue`. All 7 models built from Silver in 58 seconds, with 29 data tests, two SCD2 integrity tests and an exposure for the daily revenue dashboard.
+- Terraform: a Unity Catalog external location for the gold container (cost $0).
+- Quality gates: `quality/gates.py` with thresholds (quarantine ≤ 2%, key nulls 0%, null fare ≤ 5%, duplicates 0%), 12 tests, and a Databricks notebook that fails the run on a breach. Result of the run: [passed / breached: write what it printed].
+
+**Broke**
+- A dbt test found a real bug in my `fact_trips`: one trip got a pickup zone that does not exist, because `max()` mixed coordinates from different events. Fixed by taking the coordinates from the earliest event.
+- Access token errors: first an invalid token, then a missing `sql` scope. Fixed with a new token.
+- PowerShell split `-target=databricks_external_location.gold` at the dot. Fixed by quoting the argument.
+
+**Learned**
+- A dbt test failure is a data finding. Read the test name and the row count before you change anything.
+- A token can be valid and still lack a scope.
+- A quality gate raises on a breach, so bad data stops the run.
+
+**Evidence**
+- `docs/evidence/day-17/` (dbt run and test output)
