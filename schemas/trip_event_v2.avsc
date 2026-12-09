@@ -20,6 +20,6 @@
     {"name": "event_ts", "type": "string", "doc": "ISO 8601 timestamp text"},
     {"name": "surge_multiplier", "type": ["double", "null"], "default": 1.0,
      "doc": "Added in v2. Defaults to 1.0 (no surge) when absent."},
-    {"name": "driver_rating", "type": "double"}
+    {"name": "driver_rating", "type": ["null", "double"], "default": null}
   ]
 }
