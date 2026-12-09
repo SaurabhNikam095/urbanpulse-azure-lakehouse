@@ -69,15 +69,36 @@ def check_parse() -> list[str]:
     return errors
 
 
+def roundtrip(old_schema: dict, new_schema: dict, record: dict) -> dict:
+    """Write a record with the old schema and read it back with the new schema."""
+    buffer = io.BytesIO()
+    fastavro.schemaless_writer(buffer, old_schema, record)
+    buffer.seek(0)
+    return fastavro.schemaless_reader(buffer, old_schema, new_schema)
+
+
+def backward_compatibility_errors(old_schema: dict, new_schema: dict, record: dict) -> list[str]:
+    """Return an error if a reader on new_schema cannot read data written with old_schema.
+
+    This is the BACKWARD rule: new fields need a default, and field types must not
+    change in an incompatible way.
+    """
+    try:
+        roundtrip(old_schema, new_schema, record)
+    except Exception as exc:
+        return [f"new schema cannot read data written with the old schema: {exc}"]
+    return []
+
+
 def check_v1_to_v2() -> list[str]:
     """A v2 reader must read v1 data, filling surge_multiplier with 1.0."""
     v1 = load_schema("trip_event_v1.avsc")
     v2 = load_schema("trip_event_v2.avsc")
     record = TripSimulator().generate_events(1)[0].to_dict()
-    buffer = io.BytesIO()
-    fastavro.schemaless_writer(buffer, v1, record)
-    buffer.seek(0)
-    result = fastavro.schemaless_reader(buffer, v1, v2)
+    errors = backward_compatibility_errors(v1, v2, record)
+    if errors:
+        return errors
+    result = roundtrip(v1, v2, record)
     if result.get("surge_multiplier") != 1.0:
         return [f"v2 reader gave surge_multiplier={result.get('surge_multiplier')!r}, expected 1.0"]
     return []
