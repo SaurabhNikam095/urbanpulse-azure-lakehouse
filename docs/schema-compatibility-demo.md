@@ -21,9 +21,7 @@ A branch, `demo/breaking-schema-change`, changed `schemas/trip_event_v2.avsc` tw
 | 1 | Added a field `driver_rating` of type `double` with no default (breaking) | Failed on "Validate Avro schemas" |
 | 2 | Made the field optional: type `["null", "double"]` with default `null` (compatible) | Passed |
 
-![Breaking change fails CI](evidence/schema-demo/01-red-breaking-change.png)
-
-![Compatible change passes CI](evidence/schema-demo/02-green-compatible-change.png)
+![Compatible change passes CI](evidence/schema-demo/01-green-compatible-change.png)
 
 ## Honest notes
 
