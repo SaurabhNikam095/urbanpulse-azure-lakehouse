@@ -44,3 +44,6 @@ Thumbs.db
 
 tfplan
 *.tfplan
+
+mlruns/
+mlartifacts/
