@@ -6,11 +6,7 @@
 - Rows: 115200 train, 34560 test, 120 zones
 - Target: requests in the next 15 minutes in the same zone
 - Surge recommendation rule (illustrative, not tuned, not scored as a classifier): demand per idle driver below 1.0 is none, below 2.0 is moderate (1.25x), 2.0 or more is high (1.5x). A forecast of the expected count cannot catch random single-window spikes.
-- Experiment tracking: MLflow tracking skipped: The saved sklearn model references untrusted types. If you are sure loading these types is safe, set the 'skops_trusted_types' parameter when calling 'log_model' or 'save_model' to the list of trusted types. Root error: Untrusted types found in the file: ['sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor'].
-
-- sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor: sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor (used by HistGradientBoosting* models) stores raw node indices (left, right, feature_idx) in its nodes array that scikit-learn indexes into without bounds checking. A malicious file can set these to out-of-range values: skops loads the object successfully, but calling .predict() on it can then crash the process (segfault) or read out-of-bounds memory. If you created the file yourself or otherwise fully trust its source, you can load it with trusted=["sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"].
-
-Only add the specific types you have reviewed and trust to the `trusted` argument; avoid passing everything reported by get_untrusted_types() just to make a file load.
+- Experiment tracking: logged to MLflow (run 'mlflow ui' to browse)
 
 ## Test results
 

@@ -32,8 +32,10 @@ Simulators and PostgreSQL CDC feed Azure Event Hubs (Kafka API, Avro Schema Regi
 | Infrastructure as code (resource group, ADLS Gen2, Key Vault, Event Hubs, Databricks) | Applied on Azure | `infra/terraform/`, [docs/evidence/day-08](docs/evidence/day-08) |
 | CI (lint, tests, schema validation) and pre-commit secret scanning | Built | `.github/workflows/`, `.pre-commit-config.yaml` |
 | Architecture decision records | Written | [docs/adr](docs/adr) |
+| Local fault demo: injected duplicates, late events and bad records reconciled against the chaos manifest; a deliberate bug is detected; replay from the same raw files matches | Built, tested locally (not a cloud run) | `scripts/local_fault_demo.py`, [docs/local-fault-demo.md](docs/local-fault-demo.md), [docs/evidence/local-demo](docs/evidence/local-demo) |
 
-**Measured numbers:** 154 automated tests passing locally; 3,255 events sent with 0 server errors; 2,211 Bronze rows with 2,211 distinct offsets after a restart.
+**Measured numbers:** 168 automated tests passing locally; 3,255 events sent with 0 server errors; 2,211 Bronze rows with 2,211 distinct offsets after a restart.
+In the local fault demo (seed 42), all 144 injected duplicates were removed and all 53 injected bad records were quarantined, with none slipping through.
 
 Silver reconciliation from the cloud run (Bronze = Silver + late + quarantine + duplicates):
 
@@ -43,7 +45,7 @@ Silver reconciliation from the cloud run (Bronze = Silver + late + quarantine + 
 | gps | 1,505 | 1,471 | 18 | 0 | 16 |
 | payments | 131 | 59 | 23 | 0 | 49 |
 
-The duplicate and late counts for trips and payments are **not** the injected fault rates. That Bronze table holds two simulator runs that reused the same IDs, which has since been fixed with run-prefixed IDs. The quarantine was empty on this data, so the validation rules are proven by unit tests and not by a cloud run.
+The duplicate and late counts for trips and payments are **not** the injected fault rates. That Bronze table holds two simulator runs that reused the same IDs, which has since been fixed with run-prefixed IDs. The quarantine was empty on this data, so the validation rules are proven by unit tests and the local fault demo, not by a cloud run.
 
 ## Not demonstrated
 
