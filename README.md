@@ -56,6 +56,11 @@ These were planned or designed but are not shown as working, and nothing in this
 - Partitioning and OPTIMIZE tuning
 - A continuously running stream: only bounded runs (`availableNow`) were completed; a continuous trigger stopped within seconds and the cause was not found
 
+- [Runbook](docs/runbook.md)
+- [Benchmarks](docs/benchmarks.md)
+- [ADR-005: PostgreSQL for CDC in local Docker](docs/adr/005-local-postgresql-for-cdc.md)
+"A local pipeline benchmark is in docs/benchmarks.md."
+
 ## Known limitations
 
 - PostgreSQL runs in local Docker, because Azure Database for PostgreSQL was not available in Central India (`SkuNotAvailable`).
