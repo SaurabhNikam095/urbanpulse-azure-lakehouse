@@ -47,3 +47,4 @@ tfplan
 
 mlruns/
 mlartifacts/
+mlflow.db

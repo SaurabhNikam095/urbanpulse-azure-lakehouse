@@ -195,7 +195,7 @@ def build_dim_date(start: pd.Timestamp, days: int) -> pd.DataFrame:
         {
             "date": dates,
             "day_name": dates.day_name(),
-            "is_weekend": (dates.dayofweek >= 5).astype(int),
+            "is_weekend": (dates.day_of_week >= 5).astype(int),
         }
     )
 

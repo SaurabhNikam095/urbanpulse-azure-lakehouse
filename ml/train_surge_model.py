@@ -75,7 +75,7 @@ def make_features(mart: pd.DataFrame) -> pd.DataFrame:
     df["target_window"] = df["window_start"] + pd.Timedelta(minutes=15)
     df["tgt_hour"] = df["target_window"].dt.hour
     df["tgt_slot"] = df["tgt_hour"] * 4 + df["target_window"].dt.minute // 15
-    df["tgt_dow"] = df["target_window"].dt.dayofweek
+    df["tgt_dow"] = df["target_window"].dt.day_of_week
     df["tgt_is_weekend"] = (df["tgt_dow"] >= 5).astype(int)
     needed = ["req_lag1", "req_lag2", "req_lag3", "req_same_slot_yesterday", "target"]
     return df.dropna(subset=needed).reset_index(drop=True)
@@ -274,10 +274,15 @@ def log_to_mlflow(settings, metrics, model, files: list[Path]) -> str:
                         mlflow.log_metric(f"{method}_{key}", value)
             for path in files:
                 mlflow.log_artifact(str(path))
-            mlflow.sklearn.log_model(model, "model")
+            trusted = ["sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor"]
+            try:
+                mlflow.sklearn.log_model(model, name="model", skops_trusted_types=trusted)
+            except TypeError:  # older MLflow without these options
+                mlflow.sklearn.log_model(model, "model")
         return "logged to MLflow (run 'mlflow ui' to browse)"
     except Exception as exc:  # tracking is optional and must not break training
-        return f"MLflow tracking skipped: {exc}"
+        reason = str(exc).splitlines()[0][:150] if str(exc) else type(exc).__name__
+        return f"MLflow tracking skipped: {reason}"
 
 
 def render_report(settings, rows: dict[str, int], metrics, importance, mlflow_note: str) -> str:
@@ -391,7 +396,8 @@ def main(argv: list[str] | None = None) -> int:
     settings = TrainSettings(seed=args.seed, test_days=args.test_days)
     result = train(args.gold, args.out, args.report, settings, use_mlflow=not args.no_mlflow)
     for name, values in result["metrics"].items():
-        print(f"{name:16s} MAE {values['mae']:.4f}  RMSE {values['rmse']:.4f}")
+        if "mae" in values:  # the "oracle" entry only holds a coverage value
+            print(f"{name:16s} MAE {values['mae']:.4f}  RMSE {values['rmse']:.4f}")
     print(f"Rows: {result['rows']}")
     print(f"MLflow: {result['mlflow']}")
     print(f"Report: {args.report / 'model-results.md'}")

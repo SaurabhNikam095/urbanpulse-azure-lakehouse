@@ -12,6 +12,7 @@ from ml.synthetic_demand import DemandSettings  # noqa: E402
 from ml.train_surge_model import (  # noqa: E402
     TrainSettings,
     coverage_at_k,
+    main,
     make_features,
     split_by_time,
     surge_band,
@@ -71,7 +72,7 @@ def test_zone_demand_mart_matches_the_trips_table(built):
 def test_evening_peak_is_busier_than_the_night(built):
     _, tables = built
     trips = tables["fact_trips"]
-    weekday = trips[trips["requested_at"].dt.dayofweek < 5]
+    weekday = trips[trips["requested_at"].dt.day_of_week < 5]
     hours = weekday["requested_at"].dt.hour
     assert (hours.isin([17, 18, 19])).sum() > 3 * (hours.isin([2, 3, 4])).sum()
 
@@ -157,3 +158,22 @@ def test_training_writes_results_and_beats_the_lag_baselines(built, tmp_path):
     assert set(predictions["predicted_band"]) <= {"none", "moderate", "high"}
     assert (tmp_path / "report" / "model-results.md").exists()
     assert (tmp_path / "report" / "mae-by-method.png").exists()
+
+
+def test_the_command_line_entry_point_runs_and_prints_results(built, tmp_path, capsys):
+    gold, _ = built
+    code = main(
+        [
+            "--gold",
+            str(gold),
+            "--out",
+            str(tmp_path / "ml"),
+            "--report",
+            str(tmp_path / "report"),
+            "--test-days",
+            "1",
+            "--no-mlflow",
+        ]
+    )
+    assert code == 0
+    assert "persistence" in capsys.readouterr().out
