@@ -1,0 +1,7 @@
+{
+  "name": "UrbanPulse",
+  "dataColors": ["#1F4E8C", "#2A7F8E", "#C9A227", "#6B7C93", "#B07A3A", "#C0392B", "#7A8794", "#33415C"],
+  "background": "#FFFFFF",
+  "foreground": "#1B1B1B",
+  "tableAccent": "#1F4E8C"
+}

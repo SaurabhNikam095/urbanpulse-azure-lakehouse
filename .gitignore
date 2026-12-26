@@ -48,3 +48,5 @@ tfplan
 mlruns/
 mlartifacts/
 mlflow.db
+
+desktop.ini
